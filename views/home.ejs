@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To Do List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Top Heading */
+        .header {
+            background-color: #4a90e2;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header span {
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+
+        /* To Do Container */
+        .todo-container {
+            width: 400px;
+            margin: 40px auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        /*Add krne ke liye task ko*/
+        .add-task{
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: column;
+            gap: 10px;
+        }
+
+        .Input-task {
+            color: #777;
+            font-size: 14px;
+            border: 2px solid #504f4f;
+            border-radius: 5px;
+            height: 20px;
+            width: 70%;
+        }
+        /* ye line h task ko add krne ke liye button ke liye  */
+        .submit-task{
+            height: 30px;
+            background-color: rgb(22, 194, 22);
+            color: rgba(255, 245, 245, 0.884);
+           border: none;
+            border-radius: 5px;
+        }
+
+        .submit-task:hover{
+            background-color: rgb(7, 117, 7);
+        }
+
+        .todo-container h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .todo-container ul {
+            padding-left: 20px;
+        }
+
+        .todo-container li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Welcome <span><%= userdata.name %></span></h1>
+    </div>
+
+    <!-- To Do List -->
+    <div class="todo-container">
+        <div class="add-task">
+        <input type="texbox" placeholder="Add your task" class="Input-task">
+        <button class="submit-task" onclick="add()">Submit task</button>
+    </div>
+
+        <h2>Your To Do List</h2>
+        <ul class="list">
+            <% if(!(usertask.length == [])) { %>
+            <% for(let val of usertask) { %>
+              <li>  <%= val.task %> 
+              <button id="dtask" onclick="deleteTask(`<%= val._id %>`,this)">Delete</button>
+              </li>
+               <% } %> 
+               <% } %>
+        </ul>
+    </div>
+
+    <!-- Yha pr se script start -->
+     <script>
+        
+        function add(){
+            var task = document.getElementsByClassName("Input-task")[0];
+            var data = task.value;
+            if(data === "") return;
+
+            fetch("/addtask", {method:"POST" , headers: {
+                "content-type" : "application/json"
+            }, body: JSON.stringify({ task : data })})
+
+            .then(res => res.json())
+            .then(temp => {
+                if(temp.success){
+              let  val = temp.id;
+                task.value = "";
+                 let  list = document.getElementsByClassName("list")[0];
+            let li = document.createElement("li");
+            let dlt = document.createElement("button");
+            dlt.setAttribute("onclick",`deleteTask('${val}',this)`);
+            dlt.textContent = "Delete";
+            li.textContent = data ; 
+            list.appendChild(li);
+            li.appendChild(dlt);
+                }
+            })
+
+            
+        }
+          function deleteTask(id,btn){
+                    fetch("/deletetask",{method:"post" , headers : {
+                        "content-type" : "application/json"
+                    }, body: JSON.stringify({ _id : id})})
+                            btn.closest("li").remove();
+            }
+     </script>
+</body>
+</html>
